@@ -51,10 +51,10 @@ spec:
       namespace: nextcloud
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      namespace: openclaw
+      namespace: shturval-alert-wall
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      namespace: shturval-alert-wall
+      namespace: shturval-ctf
   to:
     - group: gateway.networking.k8s.io
       kind: ListenerSet

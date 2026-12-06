@@ -24,7 +24,6 @@ resources:
   - httproutes/kubeflow-flow.yaml
   - httproutes/mlflow.yaml
   - httproutes/nextcloud.yaml
-  - httproutes/openclaw.yaml
   - httproutes/sion2k-site.yaml
   - httproutes/sklad.yaml
   - httproutes/teammapper.yaml

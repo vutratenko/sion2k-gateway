@@ -124,20 +124,6 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
-    - name: https-jaws-sion2k-ru
-      hostname: "jaws.sion2k.ru"
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - group: ""
-            kind: Secret
-            name: jaws-sion2k-ru-tls
-            namespace: gateway-system
-      allowedRoutes:
-        namespaces:
-          from: All
     - name: https-hass-sion2k-ru
       hostname: "hass.sion2k.ru"
       port: 443

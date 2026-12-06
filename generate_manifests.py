@@ -55,7 +55,6 @@ KNOWN_ROUTE_NAMESPACES = sorted(
         "authentik",
         "istio-system",
         "mlflow",
-        "openclaw",
         "homeassistant",
         "transmission",
         "sion2k-site",
@@ -265,7 +264,6 @@ spec:
         ("flow.ip-10-31-145-173.shturval.link", "kubeflow-ingress-tls", None),
         ("mlflow.sion2k.ru", "mlflow-sion2k-ru-tls", None),
         ("s3.sion2k.ru", "s3-sion2k-ru-tls", "Certificate in gateway-system; DNS A → gateway LB"),
-        ("jaws.sion2k.ru", "jaws-sion2k-ru-tls", None),
         ("hass.sion2k.ru", "homeassistant-tls", None),
         ("torrent.sion2k.ru", "torrent-sion2k-ru-tls", "add TLS Certificate; Ingress had force-ssl only"),
         ("sion2k.ru", "sion2k-site-tls", None),
@@ -598,18 +596,6 @@ spec:
             ],
         ),
     )
-    put(
-        "openclaw.yaml",
-        mk_route(
-            "openclaw",
-            "openclaw",
-            ["jaws.sion2k.ru"],
-            [
-                ("/", "Prefix", 18789, "openclaw-openclaw-stack-openclaw"),
-            ],
-        ),
-    )
-
     # Harbor — split paths (release name harbor)
     put(
         "harbor.yaml",
