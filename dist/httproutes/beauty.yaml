@@ -32,5 +32,5 @@ spec:
         - group: ""
           kind: Service
           name: chem-ya-krasila-web
-          port: 8080
+          port: 80
           weight: 1

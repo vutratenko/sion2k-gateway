@@ -24,13 +24,3 @@ spec:
           name: openclaw-openclaw-stack-openclaw
           port: 18789
           weight: 1
-    - matches:
-        - path:
-            type: Exact
-            value: /apps/talk/r/spreed
-      backendRefs:
-        - group: ""
-          kind: Service
-          name: openclaw-openclaw-stack-openclaw
-          port: 8788
-          weight: 1

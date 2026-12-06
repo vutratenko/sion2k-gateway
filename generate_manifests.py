@@ -553,7 +553,7 @@ spec:
             "ctf-scoreboard",
             "shturval-ctf",
             ["ctf.sion2k.ru"],
-            [("/", "Prefix", 80, "shturval-ctf-scoreboard")],
+            [("/", "Prefix", 8080, "shturval-ctf-scoreboard")],
         ),
     )
     put(
@@ -562,7 +562,7 @@ spec:
             "ctf-raffle",
             "shturval-ctf",
             ["raffle.sion2k.ru"],
-            [("/", "Prefix", 80, "shturval-ctf-raffle")],
+            [("/", "Prefix", 8080, "shturval-ctf-raffle")],
         ),
     )
     put(
@@ -582,7 +582,7 @@ spec:
             ["beauty.sion2k.ru"],
             [
                 ("/api", "Prefix", 8080, "chem-ya-krasila-api"),
-                ("/", "Prefix", 8080, "chem-ya-krasila-web"),
+                ("/", "Prefix", 80, "chem-ya-krasila-web"),
             ],
         ),
     )
@@ -606,7 +606,6 @@ spec:
             ["jaws.sion2k.ru"],
             [
                 ("/", "Prefix", 18789, "openclaw-openclaw-stack-openclaw"),
-                ("/apps/talk/r/spreed", "Exact", 8788, "openclaw-openclaw-stack-openclaw"),
             ],
         ),
     )
