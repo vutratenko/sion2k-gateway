@@ -69,6 +69,7 @@ KNOWN_ROUTE_NAMESPACES = sorted(
         "challenger-stage",
         "shturval-alert-wall",
         "budget-inbox",
+        "hp-bmc",
     }
 )
 
@@ -77,6 +78,7 @@ GATEWAY_CERTIFICATES: list[tuple[str, str]] = [
     ("alerts.sion2k-cluster.sion2k.ru", "alerts-cluster-tls"),
     ("budget.sion2k-cluster.sion2k.ru", "budget-inbox-tls"),
     ("challenger.api.sion2k.ru", "challenger-api-sion2k-ru-tls"),
+    ("bmc.sion2k.ru", "bmc-sion2k-ru-tls"),
 ]
 
 
@@ -271,6 +273,7 @@ spec:
         ("challenger-landing-stage.sion2k.ru", "challenger-landing-stage-secret-ingress", None),
         ("alerts.sion2k-cluster.sion2k.ru", "alerts-cluster-tls", "Certificate in gateway-system"),
         ("budget.sion2k-cluster.sion2k.ru", "budget-inbox-tls", "Certificate in gateway-system"),
+        ("bmc.sion2k.ru", "bmc-sion2k-ru-tls", "Certificate in gateway-system"),
     ]
 
     listener_lines = []

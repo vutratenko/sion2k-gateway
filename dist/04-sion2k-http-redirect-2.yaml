@@ -26,6 +26,7 @@ spec:
     - challenger-landing-stage.sion2k.ru
     - alerts.sion2k-cluster.sion2k.ru
     - budget.sion2k-cluster.sion2k.ru
+    - bmc.sion2k.ru
   rules:
     - filters:
         - type: RequestRedirect

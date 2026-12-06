@@ -39,6 +39,9 @@ spec:
       namespace: homeassistant
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
+      namespace: hp-bmc
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
       namespace: istio-system
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -52,9 +55,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       namespace: shturval-alert-wall
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      namespace: shturval-ctf
   to:
     - group: gateway.networking.k8s.io
       kind: ListenerSet

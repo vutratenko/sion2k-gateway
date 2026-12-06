@@ -415,6 +415,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-bmc-sion2k-ru
+      hostname: "bmc.sion2k.ru"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: bmc-sion2k-ru-tls
+            namespace: gateway-system
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: tls-cheeseburger-sion2k-ru-passthrough
       hostname: "cheeseburger.sion2k.ru"
       port: 443
