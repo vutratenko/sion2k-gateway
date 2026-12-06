@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: shturval-ctf-raffle
+        - group: ""
+          kind: Service
+          name: shturval-ctf-raffle
           port: 80
+          weight: 1

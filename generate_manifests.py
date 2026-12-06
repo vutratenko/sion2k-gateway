@@ -109,6 +109,18 @@ def path_type(ptype: str) -> str:
     return ptype
 
 
+def backend_ref_block(svc: str, port: int, *, indent: int = 8) -> str:
+    """Emit Service backendRef with API-defaulted fields so Argo SSA stays Synced."""
+    pad = " " * indent
+    return (
+        f'{pad}- group: ""\n'
+        f"{pad}  kind: Service\n"
+        f"{pad}  name: {svc}\n"
+        f"{pad}  port: {port}\n"
+        f"{pad}  weight: 1"
+    )
+
+
 def rule_block(path: str, ptype: str, port: int, svc: str) -> str:
     ptype = path_type(ptype)
     return (
@@ -117,8 +129,7 @@ def rule_block(path: str, ptype: str, port: int, svc: str) -> str:
         f"            type: {ptype}\n"
         f"            value: {path}\n"
         f"      backendRefs:\n"
-        f"        - name: {svc}\n"
-        f"          port: {port}\n"
+        f"{backend_ref_block(svc, port)}\n"
     )
 
 
@@ -144,14 +155,18 @@ def httproute(
             f"            type: {ptype}\n"
             f"            value: {path}\n"
             f"      backendRefs:\n"
-            f"        - name: {svc}\n"
-            f"          port: {port}"
+            f"{backend_ref_block(svc, port)}"
         )
     rules_yaml = "\n".join(rule_blocks)
     def parent_ref_line(*, name: str, ns: str, kind: str, section: str | None) -> str:
         if kind == "Gateway":
             sec_line = f"\n      sectionName: {section}" if section else ""
-            return f"    - name: {name}\n      namespace: {ns}{sec_line}"
+            return (
+                f"    - group: gateway.networking.k8s.io\n"
+                f"      kind: Gateway\n"
+                f"      name: {name}\n"
+                f"      namespace: {ns}{sec_line}"
+            )
         sec_line = f"\n      sectionName: {section}" if section else ""
         return (
             f"    - group: gateway.networking.k8s.io\n"
@@ -295,7 +310,8 @@ spec:
                   tls:
                     mode: Terminate
                     certificateRefs:
-                      - kind: Secret
+                      - group: ""
+                        kind: Secret
                         name: {secret}
                         namespace: {GATEWAY_NS}
                   allowedRoutes:
@@ -432,13 +448,19 @@ metadata:
   namespace: {GATEWAY_NS}
 spec:
   parentRefs:
-    - name: {GATEWAY_NAME}
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {GATEWAY_NAME}
       namespace: {GATEWAY_NS}
       sectionName: http
   hostnames:
 {hosts_yaml}
   rules:
-    - filters:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
         - type: RequestRedirect
           requestRedirect:
             scheme: https
@@ -613,36 +635,51 @@ spec:
                         type: PathPrefix
                         value: /api/
                   backendRefs:
-                    - name: harbor-core
+                    - group: ""
+                      kind: Service
+                      name: harbor-core
                       port: 80
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /service/
                   backendRefs:
-                    - name: harbor-core
+                    - group: ""
+                      kind: Service
+                      name: harbor-core
                       port: 80
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /v2/
                   backendRefs:
-                    - name: harbor-core
+                    - group: ""
+                      kind: Service
+                      name: harbor-core
                       port: 80
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /c/
                   backendRefs:
-                    - name: harbor-core
+                    - group: ""
+                      kind: Service
+                      name: harbor-core
                       port: 80
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /
                   backendRefs:
-                    - name: harbor-portal
+                    - group: ""
+                      kind: Service
+                      name: harbor-portal
                       port: 80
+                      weight: 1
             """
         ),
     )
@@ -671,29 +708,41 @@ spec:
                         type: PathPrefix
                         value: /v1
                   backendRefs:
-                    - name: familygram
+                    - group: ""
+                      kind: Service
+                      name: familygram
                       port: 8080
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /auth
                   backendRefs:
-                    - name: familygram
+                    - group: ""
+                      kind: Service
+                      name: familygram
                       port: 8080
+                      weight: 1
                 - matches:
                     - path:
                         type: Exact
                         value: /healthz
                   backendRefs:
-                    - name: familygram
+                    - group: ""
+                      kind: Service
+                      name: familygram
                       port: 8080
+                      weight: 1
                 - matches:
                     - path:
                         type: PathPrefix
                         value: /
                   backendRefs:
-                    - name: familygram-web
+                    - group: ""
+                      kind: Service
+                      name: familygram-web
                       port: 8080
+                      weight: 1
             """
         ),
     )
@@ -774,7 +823,9 @@ spec:
     if TELEMT_DEDICATED_GATEWAY:
         telemt_parent_refs = (
             f"  parentRefs:\n"
-            f"    - name: {TELEMT_GATEWAY_NAME}\n"
+            f"    - group: gateway.networking.k8s.io\n"
+            f"      kind: Gateway\n"
+            f"      name: {TELEMT_GATEWAY_NAME}\n"
             f"      namespace: {GATEWAY_NS}\n"
             f"      sectionName: {TELEMT_LISTENER_NAME}\n"
         )
@@ -801,8 +852,7 @@ spec:
         f"    - cheeseburger.sion2k.ru\n"
         f"  rules:\n"
         f"    - backendRefs:\n"
-        f"        - name: telemt\n"
-        f"          port: 8443\n",
+        f'{backend_ref_block("telemt", 8443)}\n',
     )
 
     # Transmission stub
@@ -830,8 +880,11 @@ spec:
                         type: PathPrefix
                         value: /
                   backendRefs:
-                    - name: transmission
+                    - group: ""
+                      kind: Service
+                      name: transmission
                       port: 9091
+                      weight: 1
             """
         ),
     )

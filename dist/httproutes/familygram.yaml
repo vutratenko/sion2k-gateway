@@ -19,26 +19,38 @@ spec:
             type: PathPrefix
             value: /v1
       backendRefs:
-        - name: familygram
+        - group: ""
+          kind: Service
+          name: familygram
           port: 8080
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /auth
       backendRefs:
-        - name: familygram
+        - group: ""
+          kind: Service
+          name: familygram
           port: 8080
+          weight: 1
     - matches:
         - path:
             type: Exact
             value: /healthz
       backendRefs:
-        - name: familygram
+        - group: ""
+          kind: Service
+          name: familygram
           port: 8080
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: familygram-web
+        - group: ""
+          kind: Service
+          name: familygram-web
           port: 8080
+          weight: 1

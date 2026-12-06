@@ -7,7 +7,9 @@ metadata:
   namespace: gateway-system
 spec:
   parentRefs:
-    - name: shturval-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: shturval-gateway
       namespace: gateway-system
       sectionName: http
   hostnames:
@@ -28,7 +30,11 @@ spec:
     - raffle.sion2k.ru
     - registry.sion2k.ru
   rules:
-    - filters:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
         - type: RequestRedirect
           requestRedirect:
             scheme: https

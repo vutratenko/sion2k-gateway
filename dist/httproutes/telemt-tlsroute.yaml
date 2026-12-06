@@ -17,5 +17,8 @@ spec:
     - cheeseburger.sion2k.ru
   rules:
     - backendRefs:
-        - name: telemt
+        - group: ""
+          kind: Service
+          name: telemt
           port: 8443
+          weight: 1

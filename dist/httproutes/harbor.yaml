@@ -19,33 +19,48 @@ spec:
             type: PathPrefix
             value: /api/
       backendRefs:
-        - name: harbor-core
+        - group: ""
+          kind: Service
+          name: harbor-core
           port: 80
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /service/
       backendRefs:
-        - name: harbor-core
+        - group: ""
+          kind: Service
+          name: harbor-core
           port: 80
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /v2/
       backendRefs:
-        - name: harbor-core
+        - group: ""
+          kind: Service
+          name: harbor-core
           port: 80
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /c/
       backendRefs:
-        - name: harbor-core
+        - group: ""
+          kind: Service
+          name: harbor-core
           port: 80
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: harbor-portal
+        - group: ""
+          kind: Service
+          name: harbor-portal
           port: 80
+          weight: 1

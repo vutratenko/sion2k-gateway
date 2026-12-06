@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: home-external-service
+        - group: ""
+          kind: Service
+          name: home-external-service
           port: 80
+          weight: 1

@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: challenger-espocrm
+        - group: ""
+          kind: Service
+          name: challenger-espocrm
           port: 80
+          weight: 1

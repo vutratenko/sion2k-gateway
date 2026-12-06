@@ -19,12 +19,18 @@ spec:
             type: PathPrefix
             value: /api
       backendRefs:
-        - name: sklad-api
+        - group: ""
+          kind: Service
+          name: sklad-api
           port: 8080
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: sklad-web
+        - group: ""
+          kind: Service
+          name: sklad-web
           port: 80
+          weight: 1

@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: istio-ingressgateway
+        - group: ""
+          kind: Service
+          name: istio-ingressgateway
           port: 80
+          weight: 1

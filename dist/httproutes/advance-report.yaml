@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: advance-report
+        - group: ""
+          kind: Service
+          name: advance-report
           port: 80
+          weight: 1

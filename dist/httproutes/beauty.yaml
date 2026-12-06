@@ -19,12 +19,18 @@ spec:
             type: PathPrefix
             value: /api
       backendRefs:
-        - name: chem-ya-krasila-api
+        - group: ""
+          kind: Service
+          name: chem-ya-krasila-api
           port: 8080
+          weight: 1
     - matches:
         - path:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: chem-ya-krasila-web
+        - group: ""
+          kind: Service
+          name: chem-ya-krasila-web
           port: 8080
+          weight: 1

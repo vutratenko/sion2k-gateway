@@ -19,5 +19,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: calcom
+        - group: ""
+          kind: Service
+          name: calcom
           port: 3000
+          weight: 1

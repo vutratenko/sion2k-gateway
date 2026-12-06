@@ -20,5 +20,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: sion2k-site
+        - group: ""
+          kind: Service
+          name: sion2k-site
           port: 80
+          weight: 1
