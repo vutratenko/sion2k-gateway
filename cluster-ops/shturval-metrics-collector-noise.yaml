@@ -24,6 +24,7 @@ spec:
           promscrape.suppressScrapeErrorsDelay: 5m
     vmagentNode:
       spec:
+        useDefaultResources: false
         resources:
           limits:
             cpu: 500m
@@ -39,6 +40,288 @@ spec:
           promscrape.maxScrapeSize: "67108864"
           promscrape.streamParse: "true"
           promscrape.suppressScrapeErrorsDelay: 5m
+        inlineScrapeConfig: |
+          - job_name: node-exporter
+            static_configs:
+              - targets: ["127.0.0.1:9100"]
+            relabel_configs:
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:9100"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+              - target_label: namespace
+                replacement: victoria-metrics
+              - target_label: container
+                replacement: node-exporter
+              - target_label: endpoint
+                replacement: metrics
+            metric_relabel_configs:
+              - action: drop
+                source_labels: [mountpoint]
+                regex: "/var/lib/kubelet/pods.+"
+          - job_name: kubelet
+            scheme: https
+            metrics_path: /metrics
+            honor_labels: true
+            honor_timestamps: false
+            scrape_interval: 30s
+            scrape_timeout: 25s
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+              ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            static_configs:
+              - targets: ["127.0.0.1:10250"]
+            relabel_configs:
+              - source_labels: [__metrics_path__]
+                target_label: metrics_path
+              - target_label: job
+                replacement: kubelet
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10250"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+            metric_relabel_configs:
+              - action: labeldrop
+                regex: (uid)
+              - action: labeldrop
+                regex: (id|name)
+              - action: drop
+                source_labels: [__name__]
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+          - job_name: kubelet-cadvisor
+            scheme: https
+            metrics_path: /metrics/cadvisor
+            honor_labels: true
+            honor_timestamps: false
+            scrape_interval: 30s
+            scrape_timeout: 25s
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+              ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            static_configs:
+              - targets: ["127.0.0.1:10250"]
+            relabel_configs:
+              - source_labels: [__metrics_path__]
+                target_label: metrics_path
+              - target_label: job
+                replacement: kubelet
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10250"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+            metric_relabel_configs:
+              - action: labeldrop
+                regex: (uid)
+              - action: labeldrop
+                regex: (id|name)
+              - action: drop
+                source_labels: [__name__]
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+          - job_name: kubelet-probes
+            scheme: https
+            metrics_path: /metrics/probes
+            honor_labels: true
+            honor_timestamps: false
+            scrape_interval: 30s
+            scrape_timeout: 25s
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+              ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            static_configs:
+              - targets: ["127.0.0.1:10250"]
+            relabel_configs:
+              - source_labels: [__metrics_path__]
+                target_label: metrics_path
+              - target_label: job
+                replacement: kubelet
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10250"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+            metric_relabel_configs:
+              - action: labeldrop
+                regex: (uid)
+              - action: labeldrop
+                regex: (id|name)
+              - action: drop
+                source_labels: [__name__]
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+          - job_name: kubelet-resource
+            scheme: https
+            metrics_path: /metrics/resource
+            honor_labels: true
+            honor_timestamps: false
+            scrape_interval: 30s
+            scrape_timeout: 25s
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+              ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            static_configs:
+              - targets: ["127.0.0.1:10250"]
+            relabel_configs:
+              - source_labels: [__metrics_path__]
+                target_label: metrics_path
+              - target_label: job
+                replacement: kubelet
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10250"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+            metric_relabel_configs:
+              - action: labeldrop
+                regex: (uid)
+              - action: labeldrop
+                regex: (id|name)
+              - action: drop
+                source_labels: [__name__]
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+          - job_name: kube-etcd
+            kubernetes_sd_configs:
+              - role: node
+            relabel_configs:
+              - action: keep
+                source_labels: [__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane]
+                regex: "true"
+              - action: keep
+                source_labels: [__meta_kubernetes_node_name]
+                regex: "%{KUBE_NODE_NAME}"
+              - target_label: __address__
+                replacement: 127.0.0.1:2381
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:2381"
+              - source_labels: [__meta_kubernetes_node_name]
+                target_label: node
+              - target_label: namespace
+                replacement: kube-system
+              - target_label: container
+                replacement: etcd
+              - target_label: pod
+                replacement: "etcd-%{KUBE_NODE_NAME}"
+              - target_label: endpoint
+                replacement: http-metrics
+          - job_name: apiserver
+            scheme: https
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              server_name: kubernetes
+            kubernetes_sd_configs:
+              - role: node
+            relabel_configs:
+              - action: keep
+                source_labels: [__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane]
+                regex: "true"
+              - action: keep
+                source_labels: [__meta_kubernetes_node_name]
+                regex: "%{KUBE_NODE_NAME}"
+              - target_label: __address__
+                replacement: 127.0.0.1:6443
+              - target_label: job
+                replacement: apiserver
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:6443"
+              - source_labels: [__meta_kubernetes_node_name]
+                target_label: node
+              - target_label: namespace
+                replacement: default
+              - target_label: service
+                replacement: kubernetes
+              - target_label: container
+                replacement: kube-apiserver
+              - target_label: pod
+                replacement: "kube-apiserver-%{KUBE_NODE_NAME}"
+              - target_label: endpoint
+                replacement: https
+          - job_name: kube-controller-manager
+            scheme: https
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+            kubernetes_sd_configs:
+              - role: node
+            relabel_configs:
+              - action: keep
+                source_labels: [__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane]
+                regex: "true"
+              - action: keep
+                source_labels: [__meta_kubernetes_node_name]
+                regex: "%{KUBE_NODE_NAME}"
+              - target_label: __address__
+                replacement: 127.0.0.1:10257
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10257"
+              - source_labels: [__meta_kubernetes_node_name]
+                target_label: node
+              - target_label: namespace
+                replacement: kube-system
+              - target_label: container
+                replacement: kube-controller-manager
+              - target_label: pod
+                replacement: "kube-controller-manager-%{KUBE_NODE_NAME}"
+              - target_label: endpoint
+                replacement: http-metrics
+          - job_name: kube-scheduler
+            scheme: https
+            bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+            kubernetes_sd_configs:
+              - role: node
+            relabel_configs:
+              - action: keep
+                source_labels: [__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane]
+                regex: "true"
+              - action: keep
+                source_labels: [__meta_kubernetes_node_name]
+                regex: "%{KUBE_NODE_NAME}"
+              - target_label: __address__
+                replacement: 127.0.0.1:10259
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:10259"
+              - source_labels: [__meta_kubernetes_node_name]
+                target_label: node
+              - target_label: namespace
+                replacement: kube-system
+              - target_label: container
+                replacement: kube-scheduler
+              - target_label: pod
+                replacement: "kube-scheduler-%{KUBE_NODE_NAME}"
+              - target_label: endpoint
+                replacement: http-metrics
+          - job_name: vmagent-node
+            static_configs:
+              - targets: ["127.0.0.1:8430"]
+            relabel_configs:
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:8430"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+              - target_label: namespace
+                replacement: victoria-metrics
+              - target_label: container
+                replacement: vmagent
+              - target_label: endpoint
+                replacement: http
+              - target_label: victoriametrics_app
+                replacement: "true"
+          - job_name: vmagent-node-config-reloader
+            static_configs:
+              - targets: ["127.0.0.1:8436"]
+            relabel_configs:
+              - target_label: instance
+                replacement: "%{KUBE_NODE_NAME}:8436"
+              - target_label: node
+                replacement: "%{KUBE_NODE_NAME}"
+              - target_label: namespace
+                replacement: victoria-metrics
+              - target_label: container
+                replacement: config-reloader
+              - target_label: endpoint
+                replacement: reloader-http
     kube-summary-exporter:
       resources:
         limits:

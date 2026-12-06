@@ -76,6 +76,7 @@ KNOWN_ROUTE_NAMESPACES = sorted(
 GATEWAY_CERTIFICATES: list[tuple[str, str]] = [
     ("alerts.sion2k-cluster.sion2k.ru", "alerts-cluster-tls"),
     ("budget.sion2k-cluster.sion2k.ru", "budget-inbox-tls"),
+    ("challenger.api.sion2k.ru", "challenger-api-sion2k-ru-tls"),
 ]
 
 
